@@ -1,0 +1,14 @@
+# 编译产物
+out/
+test-out/
+*.class
+
+# build.bat 生成的临时源文件清单
+sources-main.txt
+sources-test.txt
+
+# 运行生成的日志
+logs/
+
+# 工作区内部数据
+.workbuddy/
