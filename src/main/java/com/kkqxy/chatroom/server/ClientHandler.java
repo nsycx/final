@@ -12,8 +12,8 @@ import java.net.Socket;
 import java.nio.charset.StandardCharsets;
 
 /**
- * 每个客户端连接由一个独立线程处理：注册、收消息、广播、异常清理。
- * 所有底层异常写入运行日志，用户侧只看到友好提示或断线提示。
+ * 服务端给每个连接开一个线程跑这个类：注册、收消息、广播、断线清理都在这里。
+ * 底层异常一律写进运行日志，给用户看的只有友好提示。
  */
 public final class ClientHandler implements Runnable {
 
@@ -49,7 +49,7 @@ public final class ClientHandler implements Runnable {
         return registered;
     }
 
-    /** 发送给本客户端；加锁保证多个线程广播时不会写出交错的行。 */
+    /** 给这个客户端发一行消息。多线程广播时都要写同一个writer，加锁免得行与行串在一起。 */
     public void send(String line) throws IOException {
         synchronized (sendLock) {
             if (!running || writer == null) {
@@ -61,13 +61,13 @@ public final class ClientHandler implements Runnable {
         }
     }
 
-    /** 强制断开连接，处理线程会在 readLine 处感知并进入 finally 清理。 */
+    /** 从外部强制断开。关掉socket后，处理线程会在readLine处醒来，走进finally收尾。 */
     public void closeSocket() {
         running = false;
         try {
             socket.close();
         } catch (IOException ignored) {
-            // 关闭失败由 finally 再兜底
+            // 这里关不掉也没关系，finally里还会再试一次
         }
     }
 
@@ -138,7 +138,7 @@ public final class ClientHandler implements Runnable {
         registry.broadcastUser(nickname, text, this);
     }
 
-    /** 无论正常退出还是异常断开，都清理注册表、通知其他人并释放资源。 */
+    /** 收尾统一放这里：正常退出还是异常断开都走这条路径，避免清理逻辑漏掉。 */
     private void cleanup() {
         running = false;
         if (registered) {

@@ -16,8 +16,8 @@ import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 
 /**
- * 无第三方依赖的端到端自测：真实启动服务端与三个 socket 客户端，
- * 覆盖注册、重复昵称、广播、不发给自己、上下线通知、空消息与主动退出。
+ * 端到端自测，不依赖第三方库：真起一个服务端和三个socket客户端，
+ * 覆盖注册、重名、广播、不发给自己、上下线提示、空消息和主动退出。
  * 运行: java -cp out:test-out com.kkqxy.chatroom.ChatRoomSmokeTest
  */
 public final class ChatRoomSmokeTest {

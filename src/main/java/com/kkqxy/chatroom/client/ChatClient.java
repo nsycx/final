@@ -15,8 +15,8 @@ import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 
 /**
- * 控制台聊天室客户端：先完成昵称注册，再启动独立接收线程，
- * 主线程持续读取键盘输入，实现收发同时进行。
+ * 客户端主程序：先注册昵称，再开一个线程专门收消息，
+ * 主线程读键盘发消息，这样打字和收消息能同时进行。
  */
 public final class ChatClient {
 
@@ -169,7 +169,7 @@ public final class ChatClient {
         return false;
     }
 
-    /** 注册期间主线程直接读服务端响应；广播行暂存，启动接收线程后再输出，避免丢消息。 */
+    /** 注册时主线程自己读服务端回复；这期间收到的广播先攒在pending里，接收线程起来后再打印，免得丢消息。 */
     private boolean register() {
         while (true) {
             System.out.print("请输入昵称: ");

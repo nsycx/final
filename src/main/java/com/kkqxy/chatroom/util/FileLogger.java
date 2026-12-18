@@ -12,9 +12,9 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 /**
- * 线程安全的追加式文件日志。服务端持有两个实例：
- * 运行日志（连接、注册、异常）与聊天消息日志（广播内容）。
- * 所有写操作同步，避免多线程交错；异常只写日志，不向用户抛出。
+ * 往文件末尾追加写日志，服务端用了两个实例：
+ * 运行日志记录连接、注册、异常，聊天日志记广播内容。
+ * 写操作加了同步，避免多线程同时写导致内容交叠；写日志失败也不影响聊天主流程。
  */
 public final class FileLogger implements AutoCloseable {
 

@@ -13,8 +13,8 @@ import java.net.SocketException;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * 控制台聊天室服务端：绑定固定端口，accept 一个连接就开一个独立线程处理。
- * 服务端控制台输入 /stop 可优雅停止；JVM 退出钩子也会释放资源。
+ * 服务端主程序：绑定端口，来一个连接就开一个线程交给ClientHandler。
+ * 控制台敲/stop能停，JVM退出时也挂了钩子做清理。
  */
 public final class ChatServer {
 
@@ -24,6 +24,7 @@ public final class ChatServer {
     private final AtomicInteger sequence = new AtomicInteger();
 
     private volatile ServerSocket serverSocket;
+    // running被主线程和控制台线程同时读写，加volatile保证彼此能立刻看到改动
     private volatile boolean running;
 
     public ChatServer(int port, FileLogger runtimeLog, FileLogger chatLog) {
@@ -96,7 +97,7 @@ public final class ChatServer {
         watcher.start();
     }
 
-    /** 关闭监听套接字与所有客户端连接；幂等，可被控制台和退出钩子重复调用。 */
+    /** 关掉监听socket和所有客户端连接。控制台和退出钩子都会调它，所以重复调用也不能出问题。 */
     public void shutdown() {
         running = false;
         ServerSocket socket = serverSocket;

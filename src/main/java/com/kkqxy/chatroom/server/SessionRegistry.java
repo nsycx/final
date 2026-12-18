@@ -9,8 +9,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
- * 全局在线用户表。使用 ConcurrentHashMap 的原子操作保证昵称注册与广播的并发安全；
- * 广播时遍历弱一致的快照，单个客户端发送失败只清理该客户端，不影响其他人与服务端。
+ * 全局在线用户表，存昵称到ClientHandler的映射。
+ * 用ConcurrentHashMap，注册判重靠它的原子方法，避免两个人同时抢一个昵称都通过。
+ * 广播时遍历当前用户列表，某个客户端写失败就只关掉它，不打断给其他人的发送。
  */
 public final class SessionRegistry {
 
@@ -23,12 +24,12 @@ public final class SessionRegistry {
         this.chatLog = chatLog;
     }
 
-    /** 昵称唯一性校验与登记一步完成，避免两个客户端同时抢同一昵称。 */
+    /** 判重和登记一步完成，返回false说明昵称已被别人占了。 */
     public boolean register(String nickname, ClientHandler handler) {
         return sessions.putIfAbsent(nickname, handler) == null;
     }
 
-    /** 带期望值删除，防止旧连接退出时误删新连接的同名会话。 */
+    /** 删除时带上handler本身做比对，避免旧连接退出把后来者的同名会话删掉。 */
     public void unregister(String nickname, ClientHandler handler) {
         if (nickname != null) {
             sessions.remove(nickname, handler);
@@ -43,7 +44,7 @@ public final class SessionRegistry {
         broadcast(Protocol.userBroadcast(nickname, message), exclude);
     }
 
-    /** 传入的必须是已按协议格式化的系统行（由 Protocol 构造），避免重复加前缀。 */
+    /** 传入的是已经拼好前缀的系统消息，这里直接转发，不再加一次【系统】。 */
     public void broadcastSystem(String formattedLine, ClientHandler exclude) {
         broadcast(formattedLine, exclude);
     }
