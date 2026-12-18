@@ -15,4 +15,4 @@ else
   JAVA=java
 fi
 
-"$JAVA" -Dfile.encoding=UTF-8 -cp "out;test-out" com.kkqxy.chatroom.ChatRoomSmokeTest
+"$JAVA" -Dfile.encoding=UTF-8 -cp "out:test-out" com.kkqxy.chatroom.ChatRoomSmokeTest
